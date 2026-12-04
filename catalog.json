@@ -5,13 +5,25 @@
       "group": "01",
       "title": "海洋守護任務（老師發布測試）",
       "theme": "海洋生態｜示範作品",
-      "version": 1,
-      "versionId": "teacher-smoke-v1",
-      "commit": "ba30f04972f3d9f9d23cf4f0f0b72f0ba3cefaa5",
-      "digest": "f8e2677b6c6f76967461341618c0b660635d925dc48fe01f8d351d71c3f1e75f",
-      "updatedAt": "2026-12-04T14:16:04.989719+00:00",
-      "status": "published",
-      "isDemo": true
+      "version": 2,
+      "versionId": "teacher-smoke-v2",
+      "commit": "c293ef1dbd33131e3a1211b74ad8db73271658aa",
+      "digest": "db156adef261fb8edba62ff6564fba0b04aba2ce76bd1bdabebcc2bfbd25e99f",
+      "updatedAt": "2026-12-04T14:20:56.205297+00:00",
+      "status": "deploying",
+      "isDemo": true,
+      "previous": {
+        "group": "01",
+        "title": "海洋守護任務（老師發布測試）",
+        "theme": "海洋生態｜示範作品",
+        "version": 1,
+        "versionId": "teacher-smoke-v1",
+        "commit": "ba30f04972f3d9f9d23cf4f0f0b72f0ba3cefaa5",
+        "digest": "f8e2677b6c6f76967461341618c0b660635d925dc48fe01f8d351d71c3f1e75f",
+        "updatedAt": "2026-12-04T14:16:04.989719+00:00",
+        "status": "published",
+        "isDemo": true
+      }
     }
   ]
 }
