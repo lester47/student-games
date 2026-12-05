@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>戰鬥陀螺M - 領地戰測試</title>
+  <style>
+    /* 平板友善的大字體與大按鈕設計 */
+    body {
+      font-family: "Microsoft JhengHei", sans-serif;
+      background-color: #1a1a2e;
+      color: #ffffff;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .header {
+      background-color: #16213e;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 2px solid #0f3460;
+    }
+    h1 { margin: 0 0 10px 0; color: #f9d423; font-size: 28px; }
+    .intro { font-size: 16px; color: #e0e0e0; margin: 5px 0; }
+    
+    /* 模擬競賽控制區 */
+    .sim-panel {
+      background-color: #2a2a4a;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 2px dashed #ff9f1c;
+    }
+    .sim-badge {
+      background-color: #ff9f1c;
+      color: #000;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    button {
+      font-size: 18px;
+      font-weight: bold;
+      padding: 12px 20px;
+      margin: 8px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-red { background-color: #e63946; color: white; }
+    .btn-green { background-color: #2a9d8f; color: white; }
+    .btn-reset { background-color: #6c757d; color: white; font-size: 15px; }
+    button:active { transform: scale(0.96); }
+
+    /* 狀態提示橫幅 */
+    .status-box {
+      font-size: 20px;
+      font-weight: bold;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      background-color: #0f3460;
+      color: #4cc9f0;
+    }
+
+    /* 六個島嶼的格子排版（適合平板橫向或直向） */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 15px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .island-card {
+      background-color: #2b2d42;
+      border: 3px solid #8d99ae;
+      border-radius: 15px;
+      padding: 20px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .island-card:hover { transform: translateY(-3px); }
+    
+    /* 紅隊與綠隊占領後的樣式（顏色 + 邊框差異） */
+    .owner-red {
+      background-color: #781c24;
+      border: 4px solid #ff4d5a;
+    }
+    .owner-green {
+      background-color: #165951;
+      border: 4px solid #48cae4;
+    }
+    .island-icon { font-size: 40px; margin-bottom: 8px; }
+    .island-name { font-size: 22px; font-weight: bold; margin-bottom: 5px; }
+    .island-enemy { font-size: 16px; color: #ffd166; margin-bottom: 12px; }
+    .island-owner-tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 15px;
+      background-color: rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1 id="game-title">遊戲標題載入中...</h1>
+    <p class="intro" id="game-intro">簡介載入中...</p>
+    <p class="intro" style="color: #a8dadc; font-size: 14px;">學習目標：勝不驕，敗不餒</p>
+  </div>
+
+  <!-- 模擬競賽區（清楚標示為模擬） -->
+  <div class="sim-panel">
+    <span class="sim-badge">單機模擬測試區（尚未連線雙人競賽）</span>
+    <p style="margin: 10px 0;">目前第 <strong id="round-num">1</strong> 局 ｜ 步數狀態：<span id="step-status">競賽進行中（未滿20步）</span></p>
+    <button class="btn-red" onclick="simulateWin('red')">模擬紅隊先到20步（獲勝）</button>
+    <button class="btn-green" onclick="simulateWin('green')">模擬綠隊先到20步（獲勝）</button>
+    <button class="btn-reset" onclick="simulateDuplicate()">測試：重送本局勝負訊號</button>
+  </div>
+
+  <!-- 系統提示訊息 -->
+  <div class="status-box" id="status-message">
+    比賽開始！請等待某一方先達到 20 步...
+  </div>
+
+  <!-- 領地地圖區 -->
+  <div class="grid" id="map-container"></div>
+
+  <script>
+    // ==========================================
+    // 【小隊修改區 1】：在這裡修改遊戲名稱與開場白
+    // ==========================================
+    const gameInfo = {
+      title: "戰鬥陀螺M",
+      intro: "歡迎來到戰鬥陀螺M！六場刺激的戰鬥即將開始，目標成為冠軍！"
+    };
+
+    // ==========================================
+    // 【小隊修改區 2】：在這裡修改六個領地的資料
+    // owner 保持 "none" 代表一開始沒人占領
+    // ==========================================
+    let territories = [
+      { id: 1, name: "1 蒼龍島", enemy: "對手：跟蒼龍爆刃打", icon: "🐉", owner: "none" },
+      { id: 2, name: "2 鯊魚島", enemy: "對手：跟鯊魚寶寶打", icon: "🦈", owner: "none" },
+      { id: 3, name: "3 榮耀女武神之島", enemy: "對手：跟榮耀女武神打", icon: "⚔️", owner: "none" },
+      { id: 4, name: "4 火龍島", enemy: "對手：跟翼龍神翼打", icon: "🔥", owner: "none" },
+      { id: 5, name: "5 騎士島", enemy: "對手：跟騎士圓甲打", icon: "🛡️", owner: "none" },
+      { id: 6, name: "6 時間無盡島", enemy: "對手：跟時鐘幻象打", icon: "⏳", owner: "none" }
+    ];
+
+    // ==========================================
+    // 【核心規則區】：控制攻占權與防呆機制（先不要隨意修改）
+    // ==========================================
+    let currentRound = 1;           // 目前第幾局
+    let captureRight = null;        // 目前誰有攻占權（null=沒人, 'red'=紅隊, 'green'=綠隊）
+    let processedRounds = [];       // 記錄已經發過獎勵的局數，防止重複發權
+    let lastWinner = null;          // 記錄上一局贏家（用來測試重送訊號）
+
+    // 初始化畫面
+    document.getElementById("game-title").innerText = gameInfo.title;
+    document.getElementById("game-intro").innerText = gameInfo.intro;
+    renderMap();
+
+    // 模擬接收競賽模組的「勝利訊號」
+    function receiveMatchResult(roundId, winnerTeam) {
+      // 檢查 1：這一局是不是已經發過攻占權了？
+      if (processedRounds.includes(roundId)) {
+        updateStatus(`⚠️ 系統攔截：第 ${roundId} 局的勝負已經處理過了，不能重複發攻占權！`);
+        return;
+      }
+      // 檢查 2：如果上一局的攻占權還沒用完，先提醒
+      if (captureRight !== null) {
+        updateStatus(`⚠️ 請先完成上一局的領地選擇，才能開始下一局！`);
+        return;
+      }
+
+      // 正式記錄這局已處理，並發放一次攻占權
+      processedRounds.push(roundId);
+      captureRight = winnerTeam;
+      lastWinner = winnerTeam;
+
+      const teamName = winnerTeam === 'red' ? '🔴 紅隊' : '🟢 綠隊';
+      const loserName = winnerTeam === 'red' ? '綠隊' : '紅隊';
+      document.getElementById("step-status").innerText = `${teamName} 達成 20 步！`;
+      updateStatus(`🎉 第 ${roundId} 局由 ${teamName} 獲勝！請點選一個【未占領】的島嶼（${loserName}不可操作）。`);
+    }
+
+    // 模擬按鈕觸發
+    function simulateWin(team) {
+      receiveMatchResult(currentRound, team);
+    }
+
+    // 測試網路延遲或連點重送同一局訊息
+    function simulateDuplicate() {
+      if (!lastWinner) {
+        updateStatus("⚠️ 還沒有任何一局結束，無法測試重送訊息喔！");
+        return;
+      }
+      receiveMatchResult(currentRound, lastWinner);
+    }
+
+    // 玩家點擊某個島嶼時觸發
+    function handleIslandClick(index) {
+      const island = territories[index];
+
+      // 規則 1：沒有攻占權（比賽還沒結束，或是已經選完了）
+      if (captureRight === null) {
+        updateStatus("⛔ 目前沒有人擁有攻占權！請先完成一局 20 步競賽。");
+        return;
+      }
+
+      // 規則 2：這個島已經被占領了
+      if (island.owner !== "none") {
+        updateStatus(`⛔ 【${island.name}】已經被占領了，請改選其他未占領的島嶼！`);
+        return;
+      }
+
+      // 成功占領！更新資料
+      island.owner = captureRight;
+      const teamName = captureRight === 'red' ? '🔴 紅隊' : '🟢 綠隊';
+      
+      // 立刻收回攻占權（防止連點多占）
+      captureRight = null;
+      
+      // 準備下一局（步數歸零，但 territories 陣列裡的領地保留）
+      currentRound++;
+      document.getElementById("round-num").innerText = currentRound;
+      document.getElementById("step-status").innerText = "步數已歸零，新的一局進行中（未滿20步）";
+      
+      updateStatus(`🚩 ${teamName} 成功占領了【${island.name}】！攻占權已收回，進入第 ${currentRound} 局。`);
+      renderMap(); // 重新畫出地圖
+    }
+
+    // 把資料變成畫面的函式
+    function renderMap() {
+      const container = document.getElementById("map-container");
+      container.innerHTML = ""; // 清空舊畫面
+
+      territories.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "island-card";
+        
+        // 根據 owner 決定卡片顏色與文字標示
+        let ownerText = "🏳️ 未占領";
+        if (item.owner === "red") {
+          card.classList.add("owner-red");
+          ownerText = "🔴 紅隊占領（★紅隊徽章）";
+        } else if (item.owner === "green") {
+          card.classList.add("owner-green");
+          ownerText = "🟢 綠隊占領（▲綠隊徽章）";
+        }
+
+        card.innerHTML = `
+          <div class="island-icon">${item.icon}</div>
+          <div class="island-name">${item.name}</div>
+          <div class="island-enemy">${item.enemy}</div>
+          <div class="island-owner-tag">${ownerText}</div>
+        `;
+
+        // 綁定點擊事件
+        card.onclick = () => handleIslandClick(index);
+        container.appendChild(card);
+      });
+    }
+
+    function updateStatus(msg) {
+      document.getElementById("status-message").innerText = msg;
+    }
+  </script>
+</body>
+</html>
