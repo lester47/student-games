@@ -23,6 +23,17 @@
       "digest": "257efe820ddd262a63a8a58b3d04b05aeb78913d50c0b036e8d6c460a6db327a",
       "updatedAt": "2026-12-05T02:51:15.292803+00:00",
       "status": "published"
+    },
+    {
+      "group": "03",
+      "title": "便當星球：六星打怪大亂鬥",
+      "theme": "美食星球冒險",
+      "version": 1,
+      "versionId": "group03-098ade00597c",
+      "commit": "098ade00597c5dd3b449768dea6f39c67f708e7f",
+      "digest": "3f20ec56806d68f13ddca6c10347c0190d65b83786fcf3b89f3b7c6e73c3b51f",
+      "updatedAt": "2026-12-05T03:02:44.416120+00:00",
+      "status": "deploying"
     }
   ]
 }
