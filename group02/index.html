@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>扮家家酒：美食探險領地戰</title>
+  <style>
+    /* =====================================================================
+       全站樣式設定：全部打包在單一檔案內，離線也能完美顯示，適合平板觸控
+       ===================================================================== */
+    :root {
+      --bg-cream: #FFF9EE;
+      --card-white: #FFFFFF;
+      --red-main: #E53935;
+      --red-light: #FFEBEE;
+      --red-dark: #B71C1C;
+      --green-main: #2E7D32;
+      --green-light: #E8F5E9;
+      --green-dark: #1B5E20;
+      --text-brown: #4E342E;
+      --accent-orange: #FF8F00;
+      --border-soft: #E6D5B8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: var(--bg-cream);
+      color: var(--text-brown);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1024px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 頂部標題與狀態列 */
+    header {
+      background: #FFF3D6;
+      border: 3px solid #F4C97A;
+      border-radius: 20px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 10px rgba(78, 52, 46, 0.08);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #5D2E18;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-demo {
+      background: #6D4C41;
+      color: #FFF;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .status-bar {
+      background: #FFF;
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+
+    .round-pill {
+      background: #FFE0B2;
+      color: #E65100;
+      padding: 6px 14px;
+      border-radius: 12px;
+    }
+
+    .turn-banner {
+      padding: 6px 16px;
+      border-radius: 12px;
+      background: #F5F5F5;
+      color: #555;
+      transition: all 0.2s;
+    }
+    .turn-banner.active-red {
+      background: var(--red-light);
+      color: var(--red-dark);
+      border: 2px solid var(--red-main);
+      animation: pulse 1.2s infinite;
+    }
+    .turn-banner.active-green {
+      background: var(--green-light);
+      color: var(--green-dark);
+      border: 2px solid var(--green-main);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    /* 競賽模組區（紅綠賽跑） */
+    .race-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .race-panel { grid-template-columns: 1fr; }
+    }
+
+    .team-box {
+      background: #FFF;
+      border-radius: 18px;
+      padding: 14px 16px;
+      border: 3px solid #DDD;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+
+    .team-box.red { border-color: #EF9A9A; background: #FFFDFD; }
+    .team-box.green { border-color: #A5D6A7; background: #FDFFFD; }
+
+    .team-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    .team-red-title { color: var(--red-dark); }
+    .team-green-title { color: var(--green-dark); }
+
+    .progress-track {
+      width: 100%;
+      height: 22px;
+      background: #ECEFF1;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #CFD8DC;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .progress-fill.red { background: linear-gradient(90deg, #FF7043, #E53935); }
+    .progress-fill.green { background: linear-gradient(90deg, #66BB6A, #2E7D32); }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 1rem;
+      padding: 12px 14px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active:not(:disabled) { transform: scale(0.96); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-step-red { background: var(--red-main); color: #FFF; flex: 1.4; }
+    .btn-win-red { background: var(--red-light); color: var(--red-dark); border: 2px solid var(--red-main); flex: 1; }
+    .btn-step-green { background: var(--green-main); color: #FFF; flex: 1.4; }
+    .btn-win-green { background: var(--green-light); color: var(--green-dark); border: 2px solid var(--green-main); flex: 1; }
+
+    /* =========================================
+       核心區：繪本風 6 區領地地圖互動舞台
+       ========================================= */
+    .map-wrapper {
+      background: #FFFDF8;
+      border: 3px solid #E5C89B;
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 6px 16px rgba(78, 52, 46, 0.1);
+    }
+
+    .image-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #FAF3E3;
+      aspect-ratio: 1000 / 745;
+    }
+
+    .image-stage img.map-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .upload-helper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+      color: #6D4C41;
+    }
+
+    .btn-upload-img {
+      background: #EFEBE9;
+      color: #4E342E;
+      border: 2px dashed #8D6E63;
+      padding: 6px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-upload-img:hover {
+      background: #E0D7D3;
+    }
+
+    /* 疊在六個領地格子上的透明互動層 */
+    .hotspot-grid {
+      position: absolute;
+      top: 9.2%;
+      left: 1.2%;
+      right: 1.2%;
+      bottom: 2.2%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr 1fr;
+      column-gap: 1.8%;
+      row-gap: 2.4%;
+    }
+
+    .territory-hotspot {
+      position: relative;
+      border-radius: 18px;
+      border: 4px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 10px;
+    }
+
+    /* 當勝方獲得攻占權時，未占領的格子會發光提示可點擊 */
+    .territory-hotspot.selectable {
+      border-color: #FFB300;
+      background: rgba(255, 213, 79, 0.16);
+      box-shadow: inset 0 0 18px rgba(255, 179, 0, 0.48);
+      animation: glowPulse 1.3s infinite;
+    }
+
+    .territory-hotspot.selectable:hover {
+      background: rgba(255, 213, 79, 0.3);
+      transform: scale(1.01);
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { border-color: #FFB300; }
+      50% { border-color: #FF6F00; }
+    }
+
+    /* 已經被占領的領地：加上半透明隊伍底色與清楚的占領徽章 */
+    .territory-hotspot.owned-red {
+      border-color: var(--red-main);
+      background: rgba(229, 57, 53, 0.22);
+      cursor: not-allowed;
+    }
+
+    .territory-hotspot.owned-green {
+      border-color: var(--green-main);
+      background: rgba(46, 125, 50, 0.22);
+      cursor: not-allowed;
+    }
+
+    /* 占領後蓋在卡片右上角的隊伍徽章（同時具備顏色、角色圖示與隊名） */
+    .owner-stamp {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+      border: 2px solid #FFF;
+      z-index: 5;
+    }
+    .owner-stamp.red { background: var(--red-main); }
+    .owner-stamp.green { background: var(--green-main); }
+
+    .action-tag {
+      background: #FF8F00;
+      color: #FFF;
+      font-size: 0.9rem;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 999px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+      border: 2px solid #FFF;
+    }
+
+    /* 底部控制與教學訊號箱 */
+    .bottom-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #FFF;
+      padding: 12px 18px;
+      border-radius: 16px;
+      border: 2px solid var(--border-soft);
+    }
+
+    .btn-next-round {
+      background: #1976D2;
+      color: #FFF;
+      font-size: 1.05rem;
+      padding: 12px 20px;
+    }
+
+    .btn-reset-all {
+      background: #78909C;
+      color: #FFF;
+    }
+
+    .signal-box {
+      background: #263238;
+      color: #ECEFF1;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .signal-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      color: #80CBC4;
+      font-weight: 900;
+    }
+
+    .btn-resend {
+      background: #37474F;
+      color: #FFCC80;
+      border: 1px solid #FFCC80;
+      padding: 5px 12px;
+      font-size: 0.85rem;
+    }
+
+    /* 彈出視窗（答題與結果回饋） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #FFFDF9;
+      border: 4px solid #F4C97A;
+      border-radius: 22px;
+      max-width: 580px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #5D2E18;
+      margin: 0 0 8px 0;
+    }
+
+    .modal-sub {
+      font-size: 0.95rem;
+      color: #795548;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 900;
+      background: #FFF3E0;
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+      border: 1px solid #FFE0B2;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .option-btn {
+      background: #FFF;
+      border: 2px solid #D7CCC8;
+      color: #3E2723;
+      text-align: left;
+      padding: 13px 16px;
+      font-size: 1.05rem;
+    }
+    .option-btn:hover:not(:disabled) { background: #FFF8E1; border-color: #FFB300; }
+    .option-btn.opt-correct { background: #E8F5E9; border-color: #2E7D32; color: #1B5E20; }
+    .option-btn.opt-wrong { background: #FFEBEE; border-color: #E53935; color: #B71C1C; }
+
+    .feedback-panel {
+      display: none;
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+      font-size: 0.98rem;
+    }
+    .feedback-panel.show { display: block; }
+    .feedback-panel.success { background: #E8F5E9; border: 2px solid #4CAF50; color: #1B5E20; }
+    .feedback-panel.fail { background: #FFEBEE; border: 2px solid #EF5350; color: #B71C1C; }
+
+    .btn-giveup {
+      background: #ECEFF1;
+      color: #546E7A;
+      width: 100%;
+    }
+
+    .btn-confirm-close {
+      display: none;
+      background: #FF8F00;
+      color: #FFF;
+      width: 100%;
+      font-size: 1.1rem;
+    }
+    .btn-confirm-close.show { display: block; }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #3E2723;
+      color: #FFF;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 1rem;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast-msg.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🍳 扮家家酒：美食探險領地戰</h1>
+    <span class="badge-demo">單機教學示範版（尚未連線雙人房間）</span>
+  </header>
+
+  <!-- 狀態與比數列 -->
+  <div class="status-bar">
+    <span class="round-pill" id="roundDisplay">第 1 局</span>
+    <span class="turn-banner" id="turnBanner">🏃 競賽進行中：先到 20 步的隊伍取得答題攻占權！</span>
+    <span id="scoreDisplay">🔴 紅隊 0 區 ｜ 🟢 綠隊 0 區</span>
+  </div>
+
+  <!-- 紅綠兩隊競賽模擬區 -->
+  <div class="race-panel">
+    <div class="team-box red">
+      <div class="team-header">
+        <span class="team-red-title">👨‍🍳 紅隊（廚師）</span>
+        <span id="redStepsText">0 / 20 步</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill red" id="redProgress"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-step-red" id="btnRedStep" onclick="stepTeam('red')">紅隊走一步 (+1)</button>
+        <button class="btn-win-red" id="btnRedSimWin" onclick="simulateWin('red')">模擬紅隊獲勝</button>
+      </div>
+    </div>
+
+    <div class="team-box green">
+      <div class="team-header">
+        <span class="team-green-title">🧑‍🌾 綠隊（小助理）</span>
+        <span id="greenStepsText">0 / 20 步</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill green" id="greenProgress"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-step-green" id="btnGreenStep" onclick="stepTeam('green')">綠隊走一步 (+1)</button>
+        <button class="btn-win-green" id="btnGreenSimWin" onclick="simulateWin('green')">模擬綠隊獲勝</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 圖片地圖互動主舞台 -->
+  <div class="map-wrapper">
+    <div class="upload-helper">
+      <span>🗺️ <strong>直接點擊下方圖片中的六個領地格子</strong>（先跑到 20 步的隊伍才能選地答題！）</span>
+      <label class="btn-upload-img">
+        🖼️ 更換本地圖片檔
+        <input type="file" accept="image/*" style="display:none" onchange="loadLocalImage(event)" />
+      </label>
+    </div>
+
+    <div class="image-stage" id="imageStage">
+      <img
+        id="mapImage"
+        class="map-bg"
+        alt="美食探險領地地圖（共6區）"
+      />
+      <!-- 精準疊在 6 個領地卡片上的透明互動層 -->
+      <div class="hotspot-grid" id="hotspotGrid"></div>
+    </div>
+  </div>
+
+  <!-- 局數推進與重新開始 -->
+  <div class="bottom-controls">
+    <button class="btn-next-round" id="btnNextRound" onclick="nextRound()" disabled>
+      ➡️ 開始下一局（步數歸零、保留領地）
+    </button>
+    <button class="btn-reset-all" onclick="resetEntireGame()">🔄 整場重新開始</button>
+  </div>
+
+  <!-- 教學用：模組交接訊號箱 -->
+  <div class="signal-box">
+    <div class="signal-header">
+      <span>📡 模組交接訊號箱（觀察競賽模組 ➔ 領地模組）</span>
+      <button class="btn-resend" onclick="testDuplicateSignal()">🛡️ 測試同一局訊息重送防呆</button>
+    </div>
+    <div id="signalLog">等待本局競賽達到 20 步，產生交接訊號...</div>
+  </div>
+</div>
+
+<!-- 答題互動視窗 -->
+<div class="modal-backdrop" id="quizModal">
+  <div class="modal-card">
+    <h2 class="modal-title" id="modalTerritoryTitle">領地挑戰</h2>
+    <div class="modal-sub" id="modalSubText">答對即可占領此領地；答錯或放棄將立即失去本局攻占權！</div>
+    <div class="question-text" id="questionText">題目載入中...</div>
+    <div class="options-list" id="optionsList"></div>
+
+    <!-- 作答後的解析與資料來源顯示區 -->
+    <div class="feedback-panel" id="feedbackPanel">
+      <div id="feedbackTitle" style="font-weight:900; font-size:1.1rem; margin-bottom:4px;"></div>
+      <div id="feedbackExplain" style="margin-bottom:6px;"></div>
+      <div id="feedbackSource" style="font-size:0.85rem; opacity:0.85; font-weight:700;"></div>
+    </div>
+
+    <button class="btn-giveup" id="btnGiveUp" onclick="giveUpQuestion()">🏳️ 放棄本題（本局不再攻占）</button>
+    <button class="btn-confirm-close" id="btnConfirmClose" onclick="closeQuizModal()">確認並繼續 ➡️</button>
+  </div>
+</div>
+
+<!-- 提示浮動條 -->
+<div class="toast-msg" id="toastMsg"></div>
+
+<script>
+  /* =====================================================================
+     【小組動手修改區】你們可以在這裡修改 6 個領地的名稱、學習目標與題庫！
+     ===================================================================== */
+  const TERRITORIES_DATA = [
+    {
+      id: 1,
+      name: "主廚廚房",
+      learningGoal: "如何做美食",
+      owner: null, // null = 未占領, 'red' = 紅隊, 'green' = 綠隊
+      usedIndices: [],
+      questions: [
+        {
+          q: "煮湯或炒菜之前，主廚第一步一定要先做什麼事最衛生？",
+          options: ["用肥皂把雙手洗乾淨", "直接用手抓食材試吃", "先開大火把鍋子燒紅", "把調味料全部倒進鍋裡"],
+          answer: "用肥皂把雙手洗乾淨",
+          explain: "料理前先用肥皂洗手，可以避免手上的細菌跑到食物裡喔！",
+          source: "資料來源：國小生活與飲食衛生常識（已查證）"
+        },
+        {
+          q: "切菜的時候，扶著食材的那隻手應該怎麼擺才安全？",
+          options: ["手指微彎像小貓爪一樣收好", "五根手指頭伸得直直的", "閉上眼睛快速切", "把手指放在刀刃正下方"],
+          answer: "手指微彎像小貓爪一樣收好",
+          explain: "像小貓爪一樣微彎指節，能保護指尖不被菜刀切到。",
+          source: "資料來源：國小家政與廚房安全教材（已查證）"
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: "助理備料區",
+      learningGoal: "如何幫忙",
+      owner: null,
+      usedIndices: [],
+      questions: [
+        {
+          q: "小助理在幫忙洗青菜時，哪種做法最正確？",
+          options: ["用流動的清水一片片仔細沖洗", "完全不用洗直接下鍋", "倒一大堆洗碗精泡青菜", "用抹布擦一擦就好"],
+          answer: "用流動的清水一片片仔細沖洗",
+          explain: "流動清水可以有效沖掉菜葉上的泥沙與殘留物。",
+          source: "資料來源：衛福部食藥署蔬果清洗宣導（已查證）"
+        },
+        {
+          q: "發現廚房地板不小心滴到水或湯汁時，小助理應該怎麼幫忙？",
+          options: ["立刻拿乾抹布或拖把擦乾並提醒大家", "假裝沒看到直接走過去", "等全部煮完明天再擦", "在濕地板上跑來跑去"],
+          answer: "立刻拿乾抹布或拖把擦乾並提醒大家",
+          explain: "廚房地板濕滑容易跌倒，立刻擦乾能保護大家的安全！",
+          source: "資料來源：國小居家安全手冊（已查證）"
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: "快速出餐台",
+      learningGoal: "如何把事做得很快",
+      owner: null,
+      usedIndices: [],
+      questions: [
+        {
+          q: "想要又快又準確地完成出餐，廚房裡最好的習慣是什麼？",
+          options: ["先把要用的食材和工具排整齊（備料）", "邊找調味料邊開大火亂炒", "一次把十道菜全部混在一起煮", "不用看食譜憑感覺亂加"],
+          answer: "先把要用的食材和工具排整齊（備料）",
+          explain: "事先把材料和工具準備好（Mise en place），料理時就不會手忙腳亂！",
+          source: "資料來源：基礎烹飪流程與時間管理常識（已查證）"
+        },
+        {
+          q: "在等待湯煮滾的 3 分鐘空檔，小助理可以順手做什麼來省時間？",
+          options: ["先把用過的碗盤或流理台收拾乾淨", "離開廚房去玩玩具忘記關火", "一直打開鍋蓋偷看讓熱氣跑掉", "站在原地發呆"],
+          answer: "先把用過的碗盤或流理台收拾乾淨",
+          explain: "善用等待加熱的空檔整理桌面，最後收拾會快非常多！",
+          source: "資料來源：國小生活技能課程（已查證）"
+        }
+      ]
+    },
+    {
+      id: 4,
+      name: "森林採菇坡",
+      learningGoal: "如何取得能吃的野生香菇",
+      owner: null,
+      usedIndices: [],
+      questions: [
+        {
+          q: "【安全宣導】在野外看到顏色鮮豔或長得很特別的野生香菇，應該怎麼做？",
+          options: ["絕對不隨便採摘或食用，交給專業專家辨識", "看起來很漂亮直接拔回家煮湯", "先咬一小口看看會不會肚子痛", "顏色越鮮豔代表越營養可以吃"],
+          answer: "絕對不隨便採摘或食用，交給專業專家辨識",
+          explain: "⚠️ 重要安全知識：許多毒菇外觀與食用菇極為相似，野外不明菇類切勿採食！",
+          source: "資料來源：衛福部食藥署《不採食路邊不明野菇》宣導（安全常識／野外辨識細節待查證）"
+        },
+        {
+          q: "我們平常吃的香菇，最安全又安心的取得方式是哪一種？",
+          options: ["到有信譽的市場或超市購買人工栽培香菇", "去公園樹下隨便拔野菇", "自己憑網路圖片去深山採", "撿路邊腐木上的不明真菌"],
+          answer: "到有信譽的市場或超市購買人工栽培香菇",
+          explain: "⚠️ 購買正規管道販售的栽培菇類，才能確保安全無毒又美味。",
+          source: "資料來源：農業部食品安全宣導（安全常識／野外辨識細節待查證）"
+        }
+      ]
+    },
+    {
+      id: 5,
+      name: "自然觀察營",
+      learningGoal: "如何分辨動物有沒有毒",
+      owner: null,
+      usedIndices: [],
+      questions: [
+        {
+          q: "【自然觀察】在野外遇到不認識的青蛙、毛毛蟲或蛇類時，最安全的原則是什麼？",
+          options: ["保持安全距離觀察，絕對不伸手觸摸", "抓起來放在手上仔細看有沒有毒", "用樹枝一直戳牠測試反應", "只要顏色灰灰暗暗的就一定沒毒"],
+          answer: "保持安全距離觀察，絕對不伸手觸摸",
+          explain: "⚠️ 重要安全知識：無論動物顏色鮮豔或樸素，都可能有毒液或自衛攻擊性，保持距離最安全！",
+          source: "資料來源：國小自然科學戶外安全教育（安全常識／生物毒性細節待查證）"
+        },
+        {
+          q: "自然界中，許多有毒生物（如箭毒蛙、虎頭蜂）常有什麼共同的「警戒特徵」？",
+          options: ["鮮豔對比的警告色（如紅、黃、黑相間）", "身上一定會背著告示牌", "全部都長得跟小兔子一樣", "只會在下雪天出現"],
+          answer: "鮮豔對比的警告色（如紅、黃、黑相間）",
+          explain: "⚠️ 鮮豔對比的顏色（警戒色）是大自然提醒掠食者「我有毒、別靠近」的訊號，仍不可輕易靠近或觸摸。",
+          source: "資料來源：自然生態觀察教材（安全常識／生物毒性細節待查證）"
+        }
+      ]
+    },
+    {
+      id: 6,
+      name: "愛心分享桌",
+      learningGoal: "如何幫助他人",
+      owner: null,
+      usedIndices: [],
+      questions: [
+        {
+          q: "在扮家家酒餐廳裡，看到同學端著重重的湯鍋走過來，你可以怎麼幫忙？",
+          options: ["主動幫忙開門或清空桌面讓他安全放下", "故意擋在路中間不讓他過", "大聲笑他走得很慢", "把他的位置搶走"],
+          answer: "主動幫忙開門或清空桌面讓他安全放下",
+          explain: "主動幫端重物的人開門與清理桌面，是最貼心又安全的助人行為！",
+          source: "資料來源：國小品德教育與校園互助常規（已查證）"
+        },
+        {
+          q: "分享美食給大家之前，先詢問同學「有沒有對花生或海鮮過敏」，這是什麼表現？",
+          options: ["尊重並保護他人健康的貼心舉動", "太多管閒事了", "不想分給他吃的藉口", "會讓食物變難吃"],
+          answer: "尊重並保護他人健康的貼心舉動",
+          explain: "食物過敏可能引起身體嚴重不適，分享前先確認過敏原非常體貼！",
+          source: "資料來源：國小健康與體育飲食安全教育（已查證）"
+        }
+      ]
+    }
+  ];
+
+  /* =====================================================================
+     遊戲狀態變數（領地模組與競賽模組交接核心）
+     ===================================================================== */
+  const TARGET_STEPS = 20;
+  let roundNumber = 1;
+  let redSteps = 0;
+  let greenSteps = 0;
+
+  // 交接與防呆狀態
+  let currentRoundWinner = null;   // 'red' | 'green' | null
+  let canCapture = false;          // 本局是否還有唯一一次攻占權
+  let processedRoundId = null;     // 已處理過的局數編號，防止重送訊息重複發權
+  let roundCompleted = false;      // 本局是否已結算（答對、答錯或放棄都算結束本局）
+  let activeTerritoryId = null;    // 目前正在答題的領地 ID
+  let currentQuestionObj = null;   // 目前抽到的題目
+  let questionAnswered = false;    // 防止同一題連點選項
+
+  // 初始化畫面與地圖插畫
+  renderHotspots();
+  updateUI();
+  initMapImage();
+
+  function initMapImage() {
+    const imgEl = document.getElementById("mapImage");
+    if (!imgEl) return;
+    // 直接渲染內建高畫質繪本風 SVG 地圖，離線單檔開啟 100% 零破圖！
+    renderBuiltInIllustrationMap(imgEl);
+  }
+
+  /**
+   * 內建一比一精準繪製的繪本風 6 區領地地圖（含波浪底紋、橘色領地標籤、
+   * 6 組主題插畫與狀態標籤），確保單一 HTML 檔案繳交給老師時免附圖檔也能直接呈現！
+   */
+  function renderBuiltInIllustrationMap(imgEl) {
+    const wavePaths = [
+      "M 140 206 C 210 165, 290 175, 360 145 C 415 122, 450 130, 476 115 L 476 206 Z",
+      "M 130 206 C 220 170, 300 180, 380 140 C 430 115, 455 125, 476 108 L 476 206 Z",
+      "M 140 206 C 220 165, 295 178, 370 142 C 425 118, 455 128, 476 112 L 476 206 Z",
+      "M 120 206 C 210 172, 295 178, 375 144 C 425 120, 455 125, 476 110 L 476 206 Z",
+      "M 100 206 C 190 175, 280 182, 365 146 C 420 122, 455 122, 476 105 L 476 206 Z",
+      "M 130 206 C 215 172, 295 180, 375 148 C 425 126, 455 130, 476 115 L 476 206 Z"
+    ];
+    const waveFills = ["#FDE8D0", "#DCF2C8", "#D6EEFC", "#D8F0CA", "#D0EFC2", "#FCE0EC"];
+    const boxBgs = ["#FEF08A", "#DCFCE7", "#E0F2FE", "#DCFCE7", "#DCFCE7", "#FEF08A"];
+    const boxBorders = ["#FACC15", "#86EFAC", "#7DD3FC", "#86EFAC", "#86EFAC", "#FACC15"];
+    const illustrations = [
+      // 1. 紅湯鍋與主廚帽
+      `<g transform="translate(22, 54)">
+        <rect width="106" height="104" rx="20" fill="${boxBgs[0]}" stroke="${boxBorders[0]}" stroke-width="2.5"/>
+        <path d="M44 26 C39 26 38 20 43 18 C43 13 49 11 53 14 C58 12 63 15 62 20 C66 22 63 27 58 27 Z" fill="#FFF" stroke="#CBD5E1" stroke-width="1.5"/>
+        <rect x="14" y="48" width="12" height="8" rx="4" fill="#B91C1C"/>
+        <rect x="80" y="48" width="12" height="8" rx="4" fill="#B91C1C"/>
+        <path d="M22 44 H84 V70 C84 79 76 84 66 84 H40 C30 84 22 79 22 70 Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.5"/>
+        <path d="M20 44 C20 36 86 36 86 44 Z" fill="#78350F" stroke="#451A03" stroke-width="2.5"/>
+        <path d="M44 63 C39 63 38 57 43 55 C43 50 49 49 53 51 C57 49 63 50 63 55 C68 57 67 63 62 63 L61 71 H45 Z" fill="#FFF"/>
+      </g>`,
+      // 2. 蔬果木編籃
+      `<g transform="translate(22, 54)">
+        <rect width="106" height="104" rx="20" fill="${boxBgs[1]}" stroke="${boxBorders[1]}" stroke-width="2.5"/>
+        <path d="M54 44 C44 26 49 14 60 16 C68 18 69 29 61 44 Z" fill="#22C55E" stroke="#14532D" stroke-width="2"/>
+        <path d="M52 52 L72 33 C77 29 83 36 78 42 L60 57 Z" fill="#F97316" stroke="#7C2D12" stroke-width="2"/>
+        <circle cx="41" cy="41" r="14" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/>
+        <path d="M24 50 H82 L74 82 C73 85 70 86 66 86 H40 C36 86 33 85 32 82 Z" fill="#D97706" stroke="#78350F" stroke-width="2.5"/>
+        <rect x="20" y="46" width="66" height="8" rx="4" fill="#F59E0B" stroke="#78350F" stroke-width="2"/>
+      </g>`,
+      // 3. 廚房計時器
+      `<g transform="translate(22, 54)">
+        <rect width="106" height="104" rx="20" fill="${boxBgs[2]}" stroke="${boxBorders[2]}" stroke-width="2.5"/>
+        <rect x="46" y="13" width="14" height="8" rx="2" fill="#D97706" stroke="#78350F" stroke-width="2"/>
+        <circle cx="53" cy="56" r="30" fill="#F59E0B" stroke="#92400E" stroke-width="2.5"/>
+        <circle cx="53" cy="56" r="22" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+        <path d="M53 56 L53 40 M53 56 L65 56" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>
+      </g>`,
+      // 4. 森林紅白點香菇
+      `<g transform="translate(22, 54)">
+        <rect width="106" height="104" rx="20" fill="${boxBgs[3]}" stroke="${boxBorders[3]}" stroke-width="2.5"/>
+        <path d="M43 54 H63 L66 80 C66 84 60 86 53 86 C46 86 40 84 40 80 Z" fill="#FEF3C7" stroke="#78350F" stroke-width="2.5"/>
+        <path d="M22 56 C22 24 84 24 84 56 C84 62 22 62 22 56 Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.5"/>
+        <circle cx="38" cy="42" r="6" fill="#FFF"/>
+        <circle cx="57" cy="35" r="6.5" fill="#FFF"/>
+        <circle cx="70" cy="47" r="5" fill="#FFF"/>
+      </g>`,
+      // 5. 翠綠葉片護盾
+      `<g transform="translate(22, 54)">
+        <rect width="106" height="104" rx="20" fill="${boxBgs[4]}" stroke="${boxBorders[4]}" stroke-width="2.5"/>
+        <path d="M53 16 L82 28 V52 C82 72 53 88 53 88 C53 88 24 72 24 52 V28 Z" fill="#16A34A" stroke="#14532D" stroke-width="2.5"/>
+        <path d="M53 23 L75 32 V51 C75 67 53 80 53 80 C53 80 31 67 31 51 V32 Z" fill="#22C55E"/>
+        <path d="M53 35 C41 42 40 58 53 68 C66 58 65 42 53 35 Z" fill="#FFF"/>
+      </g>`,
+      // 6. 黃金愛心餐盤
+      `<g transform="translate(22, 54)">
+        <rect width="106" height="104" rx="20" fill="${boxBgs[5]}" stroke="${boxBorders[5]}" stroke-width="2.5"/>
+        <circle cx="53" cy="54" r="31" fill="#F59E0B" stroke="#92400E" stroke-width="2.5"/>
+        <circle cx="53" cy="54" r="23" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+        <path d="M53 69 C53 69 36 57 36 47 C36 41 40.5 37 46 37 C49.5 37 52 39 53 41 C54 39 56.5 37 60 37 C65.5 37 70 41 70 47 C70 57 53 69 53 69 Z" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>
+      </g>`
+    ];
+
+    const builtInSvg = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 745" width="100%" height="100%">
+        <rect width="1000" height="745" fill="#FFFDF7"/>
+        <g transform="translate(26, 16)">
+          <path d="M4 10 L16 6 L28 11 L40 7 V34 L28 38 L16 33 L4 37 Z" fill="#7DD3FC" stroke="#0284C7" stroke-width="2.5"/>
+          <text x="54" y="33" font-size="31" font-weight="900" fill="#4E2A1E" font-family="sans-serif">美食探險領地地圖（共 6 區）</text>
+        </g>
+        <rect x="530" y="16" width="445" height="38" rx="19" fill="#FDE68A" stroke="#F59E0B" stroke-width="2"/>
+        <text x="548" y="41" font-size="15.5" font-weight="900" fill="#5D3A1A" font-family="sans-serif">6 個領地全部占領才結束，領地多者獲勝（3比3為平手）🏆</text>
+
+        ${TERRITORIES_DATA.map((t, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const x = 14 + col * 494;
+          const y = 70 + row * 224;
+          return `
+            <g transform="translate(${x}, ${y})">
+              <rect width="478" height="208" rx="22" fill="#FFFFFF" stroke="#E2B98A" stroke-width="3"/>
+              <path d="${wavePaths[idx]}" fill="${waveFills[idx]}"/>
+              <rect x="18" y="14" width="84" height="30" rx="15" fill="#F97316"/>
+              <text x="60" y="34" text-anchor="middle" font-size="16" font-weight="900" fill="#FFF" font-family="sans-serif">領地 ${t.id}</text>
+              <rect x="348" y="14" width="112" height="30" rx="15" fill="#F3F4F6" stroke="#D1D5DB" stroke-width="1.5"/>
+              <text x="404" y="34" text-anchor="middle" font-size="14" font-weight="bold" fill="#6B7280" font-family="sans-serif">⚑ 尚未占領</text>
+              ${illustrations[idx]}
+              <text x="148" y="102" font-size="28" font-weight="900" fill="#4E2A1E" font-family="sans-serif">${t.name}</text>
+              <text x="148" y="136" font-size="17" font-weight="bold" fill="#6D4C41" font-family="sans-serif">📘 學習：${t.learningGoal}</text>
+              <text x="22" y="188" font-size="15" font-weight="bold" fill="#795548" font-family="sans-serif">題庫：${t.questions.length} 題</text>
+              <rect x="330" y="164" width="132" height="30" rx="15" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1.5"/>
+              <text x="396" y="184" text-anchor="middle" font-size="13.5" font-weight="900" fill="#B45309" font-family="sans-serif">🔒 等待玩家選擇</text>
+            </g>
+          `;
+        }).join("")}
+      </svg>
+    `;
+    imgEl.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(builtInSvg);
+  }
+
+  // 允許老師或同學一鍵匯入本機圖片檔直接覆蓋顯示
+  function loadLocalImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById("mapImage").src = e.target.result;
+      showToast("✅ 已成功將圖片放進地圖舞台！");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* =====================================================================
+     競賽模組操作（模擬走一步 / 模擬獲勝）
+     ===================================================================== */
+  function stepTeam(team) {
+    if (currentRoundWinner !== null || roundCompleted) {
+      showToast("本局競賽已分出勝負，請先完成答題或進入下一局！");
+      return;
+    }
+    if (team === "red") {
+      redSteps = Math.min(TARGET_STEPS, redSteps + 1);
+      if (redSteps >= TARGET_STEPS) {
+        onRaceFinished({ roundId: roundNumber, winner: "red" });
+      }
+    } else {
+      greenSteps = Math.min(TARGET_STEPS, greenSteps + 1);
+      if (greenSteps >= TARGET_STEPS) {
+        onRaceFinished({ roundId: roundNumber, winner: "green" });
+      }
+    }
+    updateUI();
+  }
+
+  function simulateWin(team) {
+    if (currentRoundWinner !== null || roundCompleted) {
+      showToast("本局勝負已定！若要測試下一局，請點下方「開始下一局」。");
+      return;
+    }
+    if (team === "red") {
+      redSteps = TARGET_STEPS;
+    } else {
+      greenSteps = TARGET_STEPS;
+    }
+    onRaceFinished({ roundId: roundNumber, winner: team });
+    updateUI();
+  }
+
+  /* =====================================================================
+     核心交接函式：競賽模組 ➔ 領地模組（含重送訊息防呆）
+     ===================================================================== */
+  function onRaceFinished(payload) {
+    const logEl = document.getElementById("signalLog");
+
+    // 防呆檢查：同一局勝負訊息若重複送達，絕對不重複發給攻占權
+    if (processedRoundId === payload.roundId) {
+      logEl.innerHTML = `<span style="color:#FFAB91;">🛡️ [防呆攔截成功] 收到重複的第 ${payload.roundId} 局訊息（winner: ${payload.winner}），已忽略，不重複發放攻占權！</span>`;
+      showToast("🛡️ 已攔截重複的本局勝負訊息！");
+      return;
+    }
+
+    processedRoundId = payload.roundId;
+    currentRoundWinner = payload.winner;
+    canCapture = true;
+
+    const teamName = payload.winner === "red" ? "紅隊（廚師）" : "綠隊（小助理）";
+    logEl.innerHTML = `✅ 收到交接封包：<code>{ roundId: ${payload.roundId}, winner: "${payload.winner}", canCapture: true }</code> ➔ 已發放 <strong>1 次攻占權</strong>給 <strong>${teamName}</strong>！`;
+    renderHotspots();
+    showToast(`🎉 ${teamName} 先到 20 步！請在圖片地圖上點選 1 個未占領領地！`);
+  }
+
+  function testDuplicateSignal() {
+    if (processedRoundId === null) {
+      showToast("請先讓紅隊或綠隊達標 20 步，再測試重送訊息防呆！");
+      return;
+    }
+    onRaceFinished({ roundId: roundNumber, winner: currentRoundWinner || "red" });
+  }
+
+  /* =====================================================================
+     渲染地圖上的 6 個透明互動熱區與占領徽章
+     ===================================================================== */
+  function renderHotspots() {
+    const grid = document.getElementById("hotspotGrid");
+    grid.innerHTML = "";
+
+    TERRITORIES_DATA.forEach(t => {
+      const spot = document.createElement("div");
+      spot.className = "territory-hotspot";
+      spot.setAttribute("role", "button");
+      spot.setAttribute("aria-label", `領地 ${t.id}：${t.name}`);
+
+      if (t.owner === "red") {
+        spot.classList.add("owned-red");
+        spot.innerHTML = `<div class="owner-stamp red">👨‍🍳 紅隊（廚師）已占領</div>`;
+      } else if (t.owner === "green") {
+        spot.classList.add("owned-green");
+        spot.innerHTML = `<div class="owner-stamp green">🧑‍🌾 綠隊（小助理）已占領</div>`;
+      } else if (canCapture && !roundCompleted) {
+        spot.classList.add("selectable");
+        spot.innerHTML = `<div class="action-tag">✨ 點擊挑戰攻占！</div>`;
+      }
+
+      spot.onclick = () => handleTerritoryClick(t.id);
+      grid.appendChild(spot);
+    });
+  }
+
+  /* =====================================================================
+     點擊領地與隨機抽題（抽完一輪才重複）、選項洗牌、答題判定
+     ===================================================================== */
+  function handleTerritoryClick(territoryId) {
+    const territory = TERRITORIES_DATA.find(item => item.id === territoryId);
+    if (!territory) return;
+
+    // 規則檢查 1：競賽尚未結束不能占
+    if (currentRoundWinner === null) {
+      showToast("⏳ 競賽還在進行中！先走到 20 步的隊伍才能選領地喔！");
+      return;
+    }
+
+    // 規則檢查 2：本局攻占權已使用或已失去
+    if (!canCapture || roundCompleted) {
+      showToast("🔒 本局的攻占權已經使用完畢或已收回，請按「開始下一局」！");
+      return;
+    }
+
+    // 規則檢查 3：已占領的領地不能重複占
+    if (territory.owner !== null) {
+      const ownerLabel = territory.owner === "red" ? "紅隊（廚師）" : "綠隊（小助理）";
+      showToast(`🚫「${territory.name}」已經被${ownerLabel}占領了，請選其他未占領的領地！`);
+      return;
+    }
+
+    // 鎖定本局選擇，避免同局改選或重抽
+    activeTerritoryId = territoryId;
+    canCapture = false;
+    renderHotspots();
+    updateUI();
+
+    openQuestionModal(territory);
+  }
+
+  function openQuestionModal(territory) {
+    questionAnswered = false;
+    const teamLabel = currentRoundWinner === "red" ? "🔴 紅隊（廚師）" : "🟢 綠隊（小助理）";
+    document.getElementById("modalTerritoryTitle").textContent = `${teamLabel} 挑戰：${territory.name}`;
+    document.getElementById("modalSubText").textContent = `學習主題：「${territory.learningGoal}」｜答對即可占領，答錯或放棄立即失去本局機會！`;
+
+    // 同領地題目抽完一輪才重複
+    if (territory.usedIndices.length >= territory.questions.length) {
+      territory.usedIndices = [];
+    }
+    const available = territory.questions
+      .map((_, i) => i)
+      .filter(i => !territory.usedIndices.includes(i));
+    const chosenIdx = available[Math.floor(Math.random() * available.length)];
+    territory.usedIndices.push(chosenIdx);
+
+    currentQuestionObj = territory.questions[chosenIdx];
+    document.getElementById("questionText").textContent = currentQuestionObj.q;
+
+    // 選項隨機洗牌（Fisher-Yates 洗牌演算法）
+    const shuffledOptions = [...currentQuestionObj.options];
+    for (let i = shuffledOptions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+    }
+
+    const listEl = document.getElementById("optionsList");
+    listEl.innerHTML = "";
+
+    const labels = ["A", "B", "C", "D"];
+    shuffledOptions.forEach((optText, i) => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.dataset.optValue = optText;
+      btn.textContent = `${labels[i]}. ${optText}`;
+      btn.onclick = () => submitAnswer(optText, btn);
+      listEl.appendChild(btn);
+    });
+
+    // 重置回饋面板與按鈕狀態
+    const fbPanel = document.getElementById("feedbackPanel");
+    fbPanel.className = "feedback-panel";
+    document.getElementById("btnGiveUp").style.display = "block";
+    document.getElementById("btnConfirmClose").classList.remove("show");
+
+    document.getElementById("quizModal").classList.add("open");
+  }
+
+  function submitAnswer(selectedOption, clickedBtn) {
+    if (questionAnswered) return;
+    questionAnswered = true;
+
+    const territory = TERRITORIES_DATA.find(item => item.id === activeTerritoryId);
+    const teamLabel = currentRoundWinner === "red" ? "紅隊（廚師）" : "綠隊（小助理）";
+    const isCorrect = selectedOption === currentQuestionObj.answer;
+
+    roundCompleted = true;
+    canCapture = false;
+
+    // 鎖定四個選項並標出正解與錯誤選項顏色
+    document.querySelectorAll(".option-btn").forEach(btn => {
+      btn.disabled = true;
+      if (btn.dataset.optValue === currentQuestionObj.answer) {
+        btn.classList.add("opt-correct");
+      } else if (btn === clickedBtn && !isCorrect) {
+        btn.classList.add("opt-wrong");
+      }
+    });
+
+    const fbPanel = document.getElementById("feedbackPanel");
+    const fbTitle = document.getElementById("feedbackTitle");
+    const fbExplain = document.getElementById("feedbackExplain");
+    const fbSource = document.getElementById("feedbackSource");
+
+    if (isCorrect) {
+      // 答對才攻占！
+      territory.owner = currentRoundWinner;
+      fbPanel.className = "feedback-panel show success";
+      fbTitle.textContent = `🎉 答對了！${teamLabel} 成功占領「${territory.name}」！`;
+      document.getElementById("signalLog").innerHTML = `🎉 <strong>${teamLabel}</strong> 答對了！成功占領「<strong>${territory.name}</strong>」，本局攻占權已核銷收回。`;
+    } else {
+      // 答錯立即失去攻占權，領地維持未占領，且不可重答或對手接答
+      fbPanel.className = "feedback-panel show fail";
+      fbTitle.textContent = `😢 答錯了！正確答案是：「${currentQuestionObj.answer}」（本局攻占權已收回）`;
+      document.getElementById("signalLog").innerHTML = `❌ <strong>${teamLabel}</strong> 答錯了（正解：${currentQuestionObj.answer}）。本局攻占權已立刻收回，「${territory.name}」維持未占領！`;
+    }
+
+    fbExplain.textContent = currentQuestionObj.explain;
+    fbSource.textContent = currentQuestionObj.source;
+
+    document.getElementById("btnGiveUp").style.display = "none";
+    document.getElementById("btnConfirmClose").classList.add("show");
+
+    renderHotspots();
+    updateUI();
+  }
+
+  function giveUpQuestion() {
+    if (questionAnswered) return;
+    questionAnswered = true;
+
+    const territory = TERRITORIES_DATA.find(item => item.id === activeTerritoryId);
+    const teamLabel = currentRoundWinner === "red" ? "紅隊（廚師）" : "綠隊（小助理）";
+
+    roundCompleted = true;
+    canCapture = false;
+
+    document.querySelectorAll(".option-btn").forEach(btn => {
+      btn.disabled = true;
+      if (btn.dataset.optValue === currentQuestionObj.answer) {
+        btn.classList.add("opt-correct");
+      }
+    });
+
+    const fbPanel = document.getElementById("feedbackPanel");
+    fbPanel.className = "feedback-panel show fail";
+    document.getElementById("feedbackTitle").textContent = `🏳️ ${teamLabel} 放棄本題，本局攻占權已立刻收回！`;
+    document.getElementById("feedbackExplain").textContent = `正確答案是「${currentQuestionObj.answer}」。${currentQuestionObj.explain}`;
+    document.getElementById("feedbackSource").textContent = currentQuestionObj.source;
+
+    document.getElementById("signalLog").innerHTML = `🏳️ <strong>${teamLabel}</strong> 選擇放棄答題，本局攻占權已立刻收回，「${territory.name}」維持未占領！`;
+
+    document.getElementById("btnGiveUp").style.display = "none";
+    document.getElementById("btnConfirmClose").classList.add("show");
+
+    renderHotspots();
+    updateUI();
+  }
+
+  function closeQuizModal() {
+    document.getElementById("quizModal").classList.remove("open");
+    checkFinalGameWinner();
+  }
+
+  /* =====================================================================
+     局數切換與最終整場勝負判定（6 區全占滿才結束）
+     ===================================================================== */
+  function nextRound() {
+    const ownedCount = TERRITORIES_DATA.filter(t => t.owner !== null).length;
+    if (ownedCount >= 6) {
+      showToast("🏆 六個領地都已經占領完畢，整場遊戲結束囉！");
+      return;
+    }
+
+    roundNumber += 1;
+    redSteps = 0;
+    greenSteps = 0;
+    currentRoundWinner = null;
+    canCapture = false;
+    roundCompleted = false;
+    activeTerritoryId = null;
+
+    document.getElementById("signalLog").innerHTML = `🔄 進入 <strong>第 ${roundNumber} 局</strong>：雙方步數已歸零，已占領的領地全部保留！`;
+    renderHotspots();
+    updateUI();
+    showToast(`🚀 第 ${roundNumber} 局開始！紅綠兩隊重新起跑！`);
+  }
+
+  function checkFinalGameWinner() {
+    const redCount = TERRITORIES_DATA.filter(t => t.owner === "red").length;
+    const greenCount = TERRITORIES_DATA.filter(t => t.owner === "green").length;
+
+    if (redCount + greenCount === 6) {
+      const banner = document.getElementById("turnBanner");
+      banner.className = "turn-banner";
+      if (redCount > greenCount) {
+        banner.textContent = `🏆 整場結束！紅隊（廚師）以 ${redCount} 比 ${greenCount} 獲得最終勝利！`;
+        showToast(`🏆 恭喜紅隊（廚師）以 ${redCount} 比 ${greenCount} 獲得最終勝利！`);
+      } else if (greenCount > redCount) {
+        banner.textContent = `🏆 整場結束！綠隊（小助理）以 ${greenCount} 比 ${redCount} 獲得最終勝利！`;
+        showToast(`🏆 恭喜綠隊（小助理）以 ${greenCount} 比 ${redCount} 獲得最終勝利！`);
+      } else {
+        banner.textContent = `🤝 整場結束！雙方 3 比 3 勢均力敵，平手！`;
+        showToast(`🤝 整場結束！雙方 3 比 3 平手！`);
+      }
+      document.getElementById("btnNextRound").disabled = true;
+    }
+  }
+
+  function resetEntireGame() {
+    roundNumber = 1;
+    redSteps = 0;
+    greenSteps = 0;
+    currentRoundWinner = null;
+    canCapture = false;
+    processedRoundId = null;
+    roundCompleted = false;
+    activeTerritoryId = null;
+
+    TERRITORIES_DATA.forEach(t => {
+      t.owner = null;
+      t.usedIndices = [];
+    });
+    document.getElementById("signalLog").textContent = "等待本局競賽達到 20 步，產生交接訊號...";
+    renderHotspots();
+    updateUI();
+    showToast("🔄 整場遊戲已重置為第 1 局！");
+  }
+
+  function updateUI() {
+    document.getElementById("roundDisplay").textContent = `第 ${roundNumber} 局`;
+    document.getElementById("redStepsText").textContent = `${redSteps} / ${TARGET_STEPS} 步`;
+    document.getElementById("greenStepsText").textContent = `${greenSteps} / ${TARGET_STEPS} 步`;
+    document.getElementById("redProgress").style.width = `${(redSteps / TARGET_STEPS) * 100}%`;
+    document.getElementById("greenProgress").style.width = `${(greenSteps / TARGET_STEPS) * 100}%`;
+
+    const redCount = TERRITORIES_DATA.filter(t => t.owner === "red").length;
+    const greenCount = TERRITORIES_DATA.filter(t => t.owner === "green").length;
+    document.getElementById("scoreDisplay").textContent = `🔴 紅隊 ${redCount} 區 ｜ 🟢 綠隊 ${greenCount} 區`;
+
+    const raceLocked = currentRoundWinner !== null || roundCompleted;
+    document.getElementById("btnRedStep").disabled = raceLocked;
+    document.getElementById("btnRedSimWin").disabled = raceLocked;
+    document.getElementById("btnGreenStep").disabled = raceLocked;
+    document.getElementById("btnGreenSimWin").disabled = raceLocked;
+
+    const banner = document.getElementById("turnBanner");
+    if (redCount + greenCount < 6) {
+      if (currentRoundWinner === null) {
+        banner.className = "turn-banner";
+        banner.textContent = "🏃 競賽進行中：先到 20 步的隊伍取得答題攻占權！";
+      } else if (canCapture && !roundCompleted) {
+        const isRed = currentRoundWinner === "red";
+        banner.className = `turn-banner ${isRed ? "active-red" : "active-green"}`;
+        banner.textContent = isRed
+          ? "👑 紅隊（廚師）獲勝！請在下方圖片地圖選擇 1 個未占領領地！"
+          : "👑 綠隊（小助理）獲勝！請在下方圖片地圖選擇 1 個未占領領地！";
+      } else {
+        banner.className = "turn-banner";
+        banner.textContent = "✅ 本局攻占權已結算完畢！請按下方「開始下一局」繼續。";
+      }
+    }
+
+    document.getElementById("btnNextRound").disabled = !roundCompleted || (redCount + greenCount >= 6);
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toastMsg");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+</script>
+</body>
+</html>
