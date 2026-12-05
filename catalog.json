@@ -34,6 +34,17 @@
       "digest": "3f20ec56806d68f13ddca6c10347c0190d65b83786fcf3b89f3b7c6e73c3b51f",
       "updatedAt": "2026-12-05T03:02:44.416120+00:00",
       "status": "published"
+    },
+    {
+      "group": "04",
+      "title": "戰鬥陀螺M - 領地戰測試",
+      "theme": "陀螺競賽",
+      "version": 1,
+      "versionId": "group04-90b0baec2fdb",
+      "commit": "90b0baec2fdb4bea6ea74397b97209c43d52a69d",
+      "digest": "48f3f27bc3bd4a50066a341b0f616ccf994653ce2e36d25d5c7000d4ffc59186",
+      "updatedAt": "2026-12-05T03:11:27.909993+00:00",
+      "status": "deploying"
     }
   ]
 }
